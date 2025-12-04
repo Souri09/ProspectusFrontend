@@ -1,0 +1,34 @@
+<div class="import-csv-container">
+  <div class="import-csv-card">
+    <h3 class="import-title">
+      <i class="fas fa-file-csv me-2"></i> Importation CSV
+    </h3>
+    <p class="import-subtitle">
+      Sélectionnez un fichier CSV depuis votre ordinateur pour l’importer.
+    </p>
+
+    <div class="file-input-group">
+      <label class="file-label">
+        <i class="fas fa-upload me-2"></i> Choisir un fichier
+        <input
+          type="file"
+          accept=".csv"
+          (change)="handleFileInput($event)"
+        />
+      </label>
+
+      <div *ngIf="fileToUpload" class="selected-file">
+        <i class="fas fa-check-circle text-success me-1"></i>
+        {{ fileToUpload?.name }}
+      </div>
+    </div>
+
+    <button
+      class="import-btn"
+      (click)="submitImportCsv()"
+      [disabled]="!fileToUpload"
+    >
+      <i class="fas fa-file-import me-2"></i> Importer le fichier
+    </button>
+  </div>
+</div>

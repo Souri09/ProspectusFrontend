@@ -1,0 +1,91 @@
+/* Conteneur centré */
+.import-csv-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: calc(100vh - 60px); /* ajuster si tu as une navbar */
+  background-color: #f5f6fa;
+  padding: 20px;
+}
+
+/* Card centrale */
+.import-csv-card {
+  background-color: #ffffff;
+  padding: 40px 30px;
+  border-radius: 15px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+  max-width: 450px;
+  width: 100%;
+  text-align: center;
+}
+
+/* Titre */
+.import-title {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #28a745;
+  margin-bottom: 10px;
+}
+
+/* Sous-titre */
+.import-subtitle {
+  font-size: 0.95rem;
+  color: #6c757d;
+  margin-bottom: 30px;
+}
+
+/* Input fichier stylé */
+.file-input-group {
+  margin-bottom: 25px;
+}
+
+.file-label {
+  display: block;
+  background-color: #e9f5ee;
+  border: 2px dashed #28a745;
+  border-radius: 10px;
+  padding: 20px;
+  cursor: pointer;
+  font-weight: 600;
+  color: #28a745;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.file-label:hover {
+  background-color: #dff3e3;
+  border-color: #1e7e34;
+}
+
+.file-label input[type="file"] {
+  display: none;
+}
+
+/* Nom du fichier sélectionné */
+.selected-file {
+  margin-top: 10px;
+  font-size: 0.9rem;
+  color: #495057;
+}
+
+/* Bouton import */
+.import-btn {
+  width: 100%;
+  background-color: #28a745;
+  color: white;
+  padding: 12px 0;
+  font-weight: 600;
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: background-color 0.2s;
+}
+
+.import-btn:disabled {
+  background-color: #a8d5a2;
+  cursor: not-allowed;
+}
+
+.import-btn:hover:not(:disabled) {
+  background-color: #218838;
+}

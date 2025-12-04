@@ -1,0 +1,1073 @@
+<div class="container my-5">
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold text-primary">
+      <i class="fas fa-building me-2"></i>Liste des Companies
+    </h2>
+
+    <div class="d-flex gap-2">
+
+      <!-- Bouton Ajouter -->
+      <button class="btn btn-primary rounded-pill shadow-sm" (click)="openAddModal()">
+        <i class="fas fa-plus me-1"></i> Ajouter
+      </button>
+    </div>
+  </div>
+
+  <!-- Filtres Branche & Gouvernorat -->
+<div class="d-flex justify-content-start gap-3 mb-3 flex-wrap align-items-center">
+ <!-- Champ recherche dénomination -->
+  <!-- Champ recherche dénomination -->
+<div style="width: 220px;" class="position-relative">
+  <span class="position-absolute top-50 start-0 translate-middle-y ps-3 text-muted">
+    <i class="fas fa-search"></i>
+  </span>
+  <input type="text"
+         class="form-control form-control-sm shadow-sm rounded-pill ps-5"
+         placeholder="Rech. par dénomination"
+         [(ngModel)]="searchDenomination"
+         (input)="applyFilters()" />
+</div>
+
+  <div style="width: 180px;">
+    <select class="form-select form-select-sm shadow-sm rounded-pill"
+     [(ngModel)]="selectedBranche" (change)="applyFilters()">
+  <option value="Toutes">Toutes</option>
+  <option *ngFor="let b of branches" [value]="brancheMapInverse[b]">{{ b }}</option>
+</select>
+
+    
+  </div>
+
+  <!-- Filtre Gouvernorat -->
+  <div style="width: 180px;">
+    <select class="form-select form-select-sm shadow-sm rounded-pill"
+            [(ngModel)]="selectedGovernorate"
+            (change)="applyFilters()">
+      <option value="Toutes">Tous les gouvernorats</option>
+      <option *ngFor="let g of getUniqueGovernorates()" [value]="g">{{ g }}</option>
+    </select>
+  </div>
+
+ 
+
+  <!-- Bouton Réinitialiser -->
+  <div>
+    <button class="btn btn-sm btn-outline-secondary rounded-pill"
+            (click)="resetFilters()">
+      <i class="bi bi-arrow-clockwise me-2"></i>Réinitialiser
+    </button>
+  </div>
+
+</div>
+
+
+
+
+<!-- Tableau responsive professionnel pour affichage des entreprises -->
+<!--<div class="table-responsive" style="border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);">
+  <table class="table table-hover mb-0" style="font-size: 14px; font-weight: 500;">
+    <thead style="background: linear-gradient(135deg, #1f2937 0%, #111827 100%); color: white;">
+      <tr>
+        <th style="padding: 14px 16px; text-align: left; font-weight: 600; letter-spacing: 0.3px;">Branche</th>
+        <th style="padding: 14px 16px; text-align: left; font-weight: 600; letter-spacing: 0.3px;">Dénomination</th>
+        <th style="padding: 14px 16px; text-align: left; font-weight: 600; letter-spacing: 0.3px;">Raison sociale</th>
+        <th style="padding: 14px 16px; text-align: left; font-weight: 600; letter-spacing: 0.3px;">Activité</th>
+        <th style="padding: 14px 16px; text-align: center; font-weight: 600; letter-spacing: 0.3px;">Gouvernorat</th>
+        <th style="padding: 14px 16px; text-align: center; font-weight: 600; letter-spacing: 0.3px;">Staff</th>
+        <th style="padding: 14px 16px; text-align: center; font-weight: 600; letter-spacing: 0.3px;">Capital</th>
+        <th style="padding: 14px 16px; text-align: center; font-weight: 600; letter-spacing: 0.3px;">Régime</th>
+        <th style="padding: 14px 16px; text-align: center; font-weight: 600; letter-spacing: 0.3px;">Export</th>
+        <th style="padding: 14px 16px; text-align: center; font-weight: 600; letter-spacing: 0.3px;">Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let c of filteredCompanies; let i = index"
+    (click)="openAssignModal(c)"
+    [ngStyle]="{
+      'cursor': 'pointer',
+      'border-bottom': '1px solid #e5e7eb',
+      'background-color': hoveredRow === i ? '#f3f4f6' : (i % 2 === 0 ? '#ffffff' : '#f9fafb') ,
+      'transition': 'background-color 0.2s ease'
+    }"
+    (mouseenter)="hoveredRow = i"
+    (mouseleave)="hoveredRow = null">
+
+        
+        <td style="padding: 12px 16px; text-align: left; color: #374151;">
+          <span style="display: inline-block; background: #dbeafe; color: #1e40af; padding: 4px 10px; border-radius: 4px; font-size: 13px; font-weight: 500;">
+            {{ displayBranche(c.branche) }}
+          </span>
+        </td>
+        
+        <td style="padding: 12px 16px; text-align: left; color: #1f2937; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" [title]="c.denomination">
+          {{ c.denomination }}
+        </td>
+        
+        <td style="padding: 12px 16px; text-align: left; color: #1f2937; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" [title]="c.socialreason">
+          {{ c.socialreason }}
+        </td>
+        
+        <td style="padding: 12px 16px; text-align: left; color: #1f2937; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" [title]="c.activity">
+          {{ c.activity }}
+        </td>
+        
+        <td style="padding: 12px 16px; text-align: center; color: #374151; font-weight: 500;">
+          {{ c.governorate }}
+        </td>
+        
+        <td style="padding: 12px 16px; text-align: center; color: #1f2937; font-weight: 600;">
+          {{ c.totalstaff }}
+        </td>
+        
+        <td style="padding: 12px 16px; text-align: center; color: #374151;">
+          {{ c.socialcapital }}
+        </td>
+        
+        <td style="padding: 12px 16px; text-align: center; color: #374151;">
+          {{ displayRegime(c.regime) }}
+        </td>
+        
+        <td style="padding: 12px 16px; text-align: center;">
+          <span *ngIf="c.exportcounty" style="display: inline-block; background: #d1fae5; color: #065f46; padding: 4px 10px; border-radius: 4px; font-size: 13px; font-weight: 500;">
+            {{ c.exportcounty }}
+          </span>
+          <span *ngIf="!c.exportcounty" style="display: inline-block; background: #f3f4f6; color: #6b7280; padding: 4px 10px; border-radius: 4px; font-size: 13px; font-weight: 500;">
+            -
+          </span>
+        </td>
+        
+        <td style="padding: 12px 16px; text-align: center;">
+          <span *ngIf="c.status === 'RESERVED'" style="display: inline-block; background: #dbeafe; color: #1e40af; padding: 4px 10px; border-radius: 4px; font-size: 13px; font-weight: 600;">
+            {{ displayStatus(c.status) }}
+          </span>
+          <span *ngIf="c.status === 'CHECK'" style="display: inline-block; background: #fef3c7; color: #92400e; padding: 4px 10px; border-radius: 4px; font-size: 13px; font-weight: 600;">
+            {{ displayStatus(c.status) }}
+          </span>
+          <span *ngIf="c.status === 'CLIENT'" style="display: inline-block; background: #fee2e2; color: #991b1b; padding: 4px 10px; border-radius: 4px; font-size: 13px; font-weight: 600;">
+            {{ displayStatus(c.status) }}
+          </span>
+          <span *ngIf="!c.status" style="display: inline-block; background: #f3f4f6; color: #6b7280; padding: 4px 10px; border-radius: 4px; font-size: 13px; font-weight: 600;">
+            -
+          </span>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>-->
+<!-- Tableau responsive compact -->
+<div class="table-responsive" 
+     style="border-radius: 6px; overflow: hidden; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06); font-size: 11px;">
+  <table class="table table-hover mb-0" style="font-size: 12px; font-weight: 500;">
+    <thead style="background: linear-gradient(135deg, #1f2937 0%, #111827 100%); color: white;">
+      <tr>
+        <th style="padding: 8px 10px; text-align: left;">Branche</th>
+        <th style="padding: 8px 10px; text-align: left;">Dénomination</th>
+        <th style="padding: 8px 10px; text-align: left;">Raison sociale</th>
+        <th style="padding: 8px 10px; text-align: left;">Activité</th>
+        <th style="padding: 8px 10px; text-align: center;">Gouvernorat</th>
+        <th style="padding: 8px 10px; text-align: center;">Staff</th>
+        <th style="padding: 8px 10px; text-align: center;">Capital</th>
+        <th style="padding: 8px 10px; text-align: center;">Régime</th>
+        <th style="padding: 8px 10px; text-align: center;">Export</th>
+        <th style="padding: 8px 10px; text-align: center;">Status</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr *ngFor="let c of filteredCompanies; let i = index"
+          (click)="openAssignModal(c)"
+          [ngStyle]="{
+            'cursor': 'pointer',
+            'border-bottom': '1px solid #e5e7eb',
+            'background-color': hoveredRow === i ? '#f3f4f6' : (i % 2 === 0 ? '#ffffff' : '#f9fafb'),
+            'transition': 'background-color 0.2s ease'
+          }"
+          (mouseenter)="hoveredRow = i"
+          (mouseleave)="hoveredRow = null">
+
+        <!-- Branche -->
+        <td style="padding: 6px 10px; text-align: left; color: #374151;">
+          <span style="background: #dbeafe; color: #1e40af; padding: 2px 6px; border-radius: 4px; font-size: 10px;">
+            {{ displayBranche(c.branche) }}
+          </span>
+        </td>
+
+        <!-- Dénomination -->
+        <td style="padding: 6px 10px; text-align: left; color: #1f2937; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" [title]="c.denomination">
+          {{ c.denomination }}
+        </td>
+
+        <!-- Raison sociale -->
+        <td style="padding: 6px 10px; text-align: left; color: #1f2937; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" [title]="c.socialreason">
+          {{ c.socialreason }}
+        </td>
+
+        <!-- Activité -->
+        <td style="padding: 6px 10px; text-align: left; color: #1f2937; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" [title]="c.activity">
+          {{ displayActivity(c.activity) }}
+        </td>
+
+        <!-- Gouvernorat -->
+        <td style="padding: 6px 10px; text-align: center; color: #374151;">
+          {{ c.governorate }}
+        </td>
+
+        <!-- Staff -->
+        <td style="padding: 6px 10px; text-align: center; color: #1f2937;">
+          {{ c.totalstaff }}
+        </td>
+
+        <!-- Capital -->
+        <td style="padding: 6px 10px; text-align: center; color: #374151;">
+          {{ c.socialcapital }}
+        </td>
+
+        <!-- Régime -->
+        <td style="padding: 6px 10px; text-align: center; color: #374151;">
+          {{ displayRegime(c.regime) }}
+        </td>
+
+        <!-- Export -->
+        <td style="padding: 6px 10px; text-align: center;">
+          <span *ngIf="c.exportcounty" style="background: #d1fae5; color: #065f46; padding: 2px 6px; border-radius: 4px; font-size: 10px;">
+            {{ c.exportcounty }}
+          </span>
+          <span *ngIf="!c.exportcounty" style="background: #f3f4f6; color: #6b7280; padding: 2px 6px; border-radius: 4px; font-size: 10px;">
+            -
+          </span>
+        </td>
+
+        <!-- Status -->
+        <td style="padding: 6px 10px; text-align: center;">
+          <span *ngIf="c.status === 'RESERVED'" style="background: #dbeafe; color: #1e40af; padding: 2px 6px; border-radius: 4px; font-size: 10px;">
+            {{ displayStatus(c.status) }}
+          </span>
+          <span *ngIf="c.status === 'CHECK'" style="background: #fef3c7; color: #92400e; padding: 2px 6px; border-radius: 4px; font-size: 10px;">
+            {{ displayStatus(c.status) }}
+          </span>
+          <span *ngIf="c.status === 'CLIENT'" style="background: #fee2e2; color: #991b1b; padding: 2px 6px; border-radius: 4px; font-size: 10px;">
+            {{ displayStatus(c.status) }}
+          </span>
+          <span *ngIf="!c.status" style="background: #f3f4f6; color: #6b7280; padding: 2px 6px; border-radius: 4px; font-size: 10px;">
+            -
+          </span>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+
+
+<!-- Modal pour ajouter une Company -->
+<div class="modal fade" id="companyModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+
+      <!-- Header -->
+      <div class="modal-header bg-light">
+        <h5 class="modal-title">
+          <i class="fas fa-building text-dark me-2"></i> Ajouter une Company
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <!-- Body -->
+      <div class="modal-body">
+
+        <!-- Onglets -->
+        <ul class="nav nav-tabs mb-3">
+          <li class="nav-item">
+            <a class="nav-link active" data-bs-toggle="tab" href="#manualAdd">
+              <i class="fas fa-pencil-alt me-1"></i> Manuelle
+            </a>
+          </li>
+        </ul>
+
+        <div class="tab-content">
+
+          <!-- Ajout manuel -->
+          <div class="tab-pane fade show active" id="manualAdd">
+            <form #companyForm="ngForm" (ngSubmit)="submitAddCompany(companyForm)">
+              <div class="row g-3">
+
+                <div class="col-md-6">
+                  <label class="form-label"><i class="fas fa-layer-group me-1"></i> Branche</label>
+                  <select class="form-select" [(ngModel)]="newCompany.branche" name="branche">
+                    <option value="" disabled selected>-- Sélectionnez --</option>
+                    <option *ngFor="let b of branches" [value]="b">{{ b }}</option>
+                  </select>
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label"><i class="fas fa-building me-1"></i> Dénomination</label>
+                  <input type="text" class="form-control" [(ngModel)]="newCompany.denomination" name="denomination" required>
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label"><i class="fas fa-id-badge me-1"></i> Raison sociale</label>
+                  <input type="text" class="form-control" [(ngModel)]="newCompany.socialreason" name="socialreason" required>
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label"><i class="fas fa-briefcase me-1"></i> Activité</label>
+                  <input type="text" class="form-control" [(ngModel)]="newCompany.activity" name="activity">
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label"><i class="fas fa-map-marker-alt me-1"></i> Adresse</label>
+                  <input type="text" class="form-control" [(ngModel)]="newCompany.address" name="address">
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label"><i class="fas fa-city me-1"></i> Gouvernorat</label>
+                  <input type="text" class="form-control" [(ngModel)]="newCompany.governorate" name="governorate">
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label"><i class="fas fa-phone me-1"></i> Téléphone</label>
+                  <input type="text" class="form-control" [(ngModel)]="newCompany.phone" name="phone">
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label"><i class="fas fa-fax me-1"></i> Fax</label>
+                  <input type="text" class="form-control" [(ngModel)]="newCompany.fax" name="fax">
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label"><i class="fas fa-envelope me-1"></i> Email</label>
+                  <input type="email" class="form-control" [(ngModel)]="newCompany.email" name="email">
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label"><i class="fas fa-user-tie me-1"></i> Responsable</label>
+                  <input type="text" class="form-control" [(ngModel)]="newCompany.responsable" name="responsable">
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label"><i class="fas fa-users me-1"></i> Total Staff</label>
+                  <input type="number" class="form-control" [(ngModel)]="newCompany.totalstaff" name="totalstaff">
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label"><i class="fas fa-coins me-1"></i> Capital social</label>
+                  <input type="number" class="form-control" [(ngModel)]="newCompany.socialcapital" name="socialcapital">
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label"><i class="fas fa-balance-scale me-1"></i> Régime</label>
+                  <select class="form-select" [(ngModel)]="newCompany.regime" name="regime">
+                    <option value="" disabled selected>-- Sélectionnez --</option>
+                    <option *ngFor="let r of regimes" [value]="r">{{ r }}</option>
+                  </select>
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label"><i class="fas fa-box-open me-1"></i> Products</label>
+                  <input type="text" class="form-control" [(ngModel)]="newCompany.products" name="products">
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label"><i class="fas fa-globe me-1"></i> Website</label>
+                  <input type="text" class="form-control" [(ngModel)]="newCompany.website" name="website">
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label"><i class="fas fa-flag me-1"></i> Export County</label>
+                  <input type="text" class="form-control" [(ngModel)]="newCompany.exportcounty" name="exportcounty">
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label"><i class="fas fa-sitemap me-1"></i> Subbranch</label>
+                  <input type="text" class="form-control" [(ngModel)]="newCompany.subbranch" name="subbranch">
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label"><i class="fas fa-certificate me-1"></i> Certificate</label>
+                  <input type="text" class="form-control" [(ngModel)]="newCompany.certificate" name="certificate">
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label"><i class="fas fa-toggle-on me-1"></i> Status</label>
+                  <select class="form-select" [(ngModel)]="newCompany.status" name="status">
+                    <option value="" disabled selected>-- Sélectionnez --</option>
+                    <option *ngFor="let s of statuses" [value]="s">{{ s }}</option>
+                  </select>
+                </div>
+
+              </div>
+
+              <button type="submit" class="btn btn-primary w-100 mt-3" [disabled]="companyForm.invalid">
+                <i class="fas fa-check me-1"></i> Ajouter
+              </button>
+            </form>
+          </div>
+
+          
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal pour affecter une company - Grand format -->
+<div class="modal fade" id="assignModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-xl">
+    <div class="modal-content shadow-lg border-0" style="background-color: #f8f9fa;">
+
+      <!-- Header -->
+      <div class="modal-header py-2 px-3" style="background-color: #e9f1ff; border-bottom: 1px solid #bcd0ff;">
+        <h6 class="modal-title fw-semibold text-primary m-0 fs-6 d-flex align-items-center">
+          <i class="bi bi-building me-2 fs-5 text-primary"></i>
+          Affectation entreprise
+        </h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body p-4">
+
+
+        <!-- Tabs -->
+        <ul class="nav nav-tabs border-bottom mb-4" role="tablist">
+          <li class="nav-item" role="presentation">
+            <a class="nav-link active fw-semibold" data-bs-toggle="tab" href="#assignTab1" role="tab">
+              <i class="bi bi-info-circle me-2"></i>Infos & Affectation
+            </a>
+          </li>
+         <li class="nav-item" role="presentation">
+  <a class="nav-link fw-semibold" data-bs-toggle="tab" href="#assignTab2" role="tab">
+    <i class="bi bi-box-seam me-2"></i> Gestion des produits
+  </a>
+</li>
+          <li class="nav-item" role="presentation">
+  <a class="nav-link fw-semibold" data-bs-toggle="tab" href="#assignTab3" role="tab">
+    <i class="bi bi-person-lines-fill me-2"></i> Contacts
+  </a>
+</li>
+
+          <li class="nav-item" role="presentation">
+            <a class="nav-link fw-semibold" data-bs-toggle="tab" href="#assignTab4" role="tab">
+              <i class="bi bi-file-earmark me-2"></i>Visites
+            </a>
+          </li>
+        </ul>
+
+        <div class="tab-content">
+          <!-- Page 1: Infos & Affectation -->
+          <div class="tab-pane fade show active" id="assignTab1" role="tabpanel">
+            <div class="container-fluid px-0">
+              
+        <!-- Boutons Modifier / Enregistrer / Annuler -->
+        <div class="d-flex justify-content-end mb-3">
+          <button class="btn btn-sm btn-primary" (click)="toggleEdit()">
+            <i class="bi" [ngClass]="isEditing ? 'bi-check-lg' : 'bi-pencil-fill'"></i>
+            {{ isEditing ? 'Enregistrer' : 'Modifier' }}
+          </button>
+          <button *ngIf="isEditing" class="btn btn-sm btn-secondary ms-2" (click)="cancelEdit()">
+            <i class="bi bi-x-lg"></i> Annuler
+          </button>
+        </div>
+
+              <!-- Section 1: Statut juridique -->
+              <fieldset class="border rounded-2 p-2 mb-2" style="background: white; border-color: #dee2e6 !important;">
+                <legend class="float-none w-auto px-2 fw-bold" style="font-size: 0.95rem; color: #0d6efd;">
+                  <i class="bi bi-file-text me-2"></i>Statut juridique
+                </legend>
+                <div class="row g-2 mt-1">
+                  <div class="col-md-6">
+                    <table class="table table-sm table-borderless mb-0">
+                      <tbody>
+                        <tr>
+                          <th class="fw-semibold text-secondary" style="font-size: 0.9rem; width: 40%;">Dénomination :</th>
+                          <td>
+                            <span *ngIf="!isEditing">{{ selectedCompany?.denomination }}</span>
+                            <input *ngIf="isEditing" type="text" class="form-control form-control-sm" [(ngModel)]="selectedCompany.denomination">
+                          </td>
+                        </tr>
+                        <tr>
+                          <th class="fw-semibold text-secondary" style="font-size: 0.9rem;">Responsable :</th>
+                          <td>
+                            <span *ngIf="!isEditing">{{ selectedCompany?.responsable }}</span>
+                            <input *ngIf="isEditing" type="text" class="form-control form-control-sm" [(ngModel)]="selectedCompany.responsable">
+                          </td>
+                        </tr>
+                        <tr>
+                          <th class="fw-semibold text-secondary" style="font-size: 0.9rem;">Effectif total :</th>
+                          <td>
+                            <span *ngIf="!isEditing">{{ selectedCompany?.totalstaff }}</span>
+                            <input *ngIf="isEditing" type="number" class="form-control form-control-sm" [(ngModel)]="selectedCompany.totalstaff">
+                          </td>
+                        </tr>
+                        <tr>
+                          <th class="fw-semibold text-secondary" style="font-size: 0.9rem;">Régime :</th>
+                          <td>
+                            <span *ngIf="!isEditing">{{ displayRegime(selectedCompany?.regime) }}</span>
+                            <select *ngIf="isEditing" class="form-select form-select-sm" [(ngModel)]="selectedCompany.regime">
+                              <option *ngFor="let r of regimes" [value]="r">{{ r }}</option>
+                            </select>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="col-md-6">
+                    <table class="table table-sm table-borderless mb-0">
+                      <tbody>
+                        <tr>
+                          <th class="fw-semibold text-secondary" style="font-size: 0.9rem;">Raison sociale :</th>
+                          <td>
+                            <span *ngIf="!isEditing">{{ selectedCompany?.socialreason }}</span>
+                            <input *ngIf="isEditing" type="text" class="form-control form-control-sm" [(ngModel)]="selectedCompany.socialreason">
+                          </td>
+                        </tr>
+                        <tr>
+                          <th class="fw-semibold text-secondary" style="font-size: 0.9rem;">Certificat :</th>
+                          <td>
+                            <span *ngIf="!isEditing">{{ displayCertificate(selectedCompany?.certificate) }}</span>
+                            <select *ngIf="isEditing" class="form-select form-select-sm" [(ngModel)]="selectedCompany.certificate">
+                              <option *ngFor="let c of certificates" [value]="c">{{ c }}</option>
+                            </select>
+                          </td>
+                        </tr>
+                        <tr>
+                          <th class="fw-semibold text-secondary" style="font-size: 0.9rem;">Capital social :</th>
+                          <td>
+                            <span *ngIf="!isEditing">{{ selectedCompany?.socialcapital | number }}</span>
+                            <input *ngIf="isEditing" type="number" class="form-control form-control-sm" [(ngModel)]="selectedCompany.socialcapital">
+                          </td>
+                        </tr>
+                        <tr>
+                          <th class="fw-semibold text-secondary" style="font-size: 0.9rem;">Pays d'export :</th>
+                          <td>
+                            <span *ngIf="!isEditing">{{ selectedCompany?.exportcounty }}</span>
+                            <input *ngIf="isEditing" type="text" class="form-control form-control-sm" [(ngModel)]="selectedCompany.exportcounty">
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </fieldset>
+
+              <!-- Section 2: Activité -->
+              <fieldset class="border rounded-2 p-2 mb-2" style="background: white; border-color: #dee2e6 !important;">
+                <legend class="float-none w-auto px-2 fw-bold" style="font-size: 0.95rem; color: #0d6efd;">
+                  <i class="bi bi-briefcase me-2"></i>Activité
+                </legend>
+                <div class="row g-2 mt-1">
+                  <div class="col-md-6">
+                    <table class="table table-sm table-borderless mb-0">
+                      <tbody>
+                        <tr>
+                          <th class="fw-semibold text-secondary" style="font-size: 0.9rem; width: 40%;">Branche :</th>
+                          <td>
+                            <span *ngIf="!isEditing">{{ displayBranche(selectedCompany?.branche) }}</span>
+                            <select *ngIf="isEditing" class="form-select form-select-sm" [(ngModel)]="selectedCompany.branche">
+                              <option *ngFor="let b of branches" [value]="b">{{ b }}</option>
+                            </select>
+                          </td>
+                        </tr>
+                        <tr>
+                          <th class="fw-semibold text-secondary" style="font-size: 0.9rem;">Activité :</th>
+                          <td>
+                            <span *ngIf="!isEditing">{{ displayActivity(selectedCompany?.activity) }}</span>
+                            <select *ngIf="isEditing" class="form-select form-select-sm" [(ngModel)]="selectedCompany.activity">
+                              <option *ngFor="let a of activities" [value]="a">{{ a }}</option>
+                            </select>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="col-md-6">
+                    <table class="table table-sm table-borderless mb-0">
+                      <tbody>
+                        <tr>
+                          <th class="fw-semibold text-secondary" style="font-size: 0.9rem;">Sous-branches :</th>
+                          <td>
+                            <span *ngIf="!isEditing">{{ displaySubBranch(selectedCompany?.subbranch) }}</span>
+                            <select *ngIf="isEditing" class="form-select form-select-sm" [(ngModel)]="selectedCompany.subbranch">
+                              <option *ngFor="let s of subbranches" [value]="s">{{ s }}</option>
+                            </select>
+                          </td>
+                        </tr>
+                        <tr>
+                          <th class="fw-semibold text-secondary" style="font-size: 0.9rem;">Produits :</th>
+                          <td>
+                            <span *ngIf="!isEditing">{{ selectedCompany?.products }}</span>
+                            <input *ngIf="isEditing" type="text" class="form-control form-control-sm" [(ngModel)]="selectedCompany.products">
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </fieldset>
+
+              <!-- Section 3: Adresse -->
+              <fieldset class="border rounded-2 p-2 mb-2" style="background: white; border-color: #dee2e6 !important;">
+                <legend class="float-none w-auto px-2 fw-bold" style="font-size: 0.95rem; color: #0d6efd;">
+                  <i class="bi bi-geo-alt me-2"></i>Adresse
+                </legend>
+                <div class="row g-2 mt-1">
+                  <div class="col-md-6">
+                    <table class="table table-sm table-borderless mb-0">
+                      <tbody>
+                        <tr>
+                          <th class="fw-semibold text-secondary" style="font-size: 0.9rem; width: 40%;">Adresse :</th>
+                          <td>
+                            <span *ngIf="!isEditing">{{ selectedCompany?.address }}</span>
+                            <input *ngIf="isEditing" type="text" class="form-control form-control-sm" [(ngModel)]="selectedCompany.address">
+                          </td>
+                        </tr>
+                        <tr>
+                          <th class="fw-semibold text-secondary" style="font-size: 0.9rem;">Téléphone :</th>
+                          <td>
+                            <span *ngIf="!isEditing">{{ selectedCompany?.phone }}</span>
+                            <input *ngIf="isEditing" type="text" class="form-control form-control-sm" [(ngModel)]="selectedCompany.phone">
+                          </td>
+                        </tr>
+                        <tr>
+                          <th class="fw-semibold text-secondary" style="font-size: 0.9rem;">Gouvernorat :</th>
+                          <td>
+                            <span *ngIf="!isEditing">{{ selectedCompany?.governorate }}</span>
+                            <input *ngIf="isEditing" type="text" class="form-control form-control-sm" [(ngModel)]="selectedCompany.governorate">
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="col-md-6">
+                    <table class="table table-sm table-borderless mb-0">
+                      <tbody>
+                        <tr>
+                          <th class="fw-semibold text-secondary" style="font-size: 0.9rem;">Fax :</th>
+                          <td>
+                            <span *ngIf="!isEditing">{{ selectedCompany?.fax }}</span>
+                            <input *ngIf="isEditing" type="text" class="form-control form-control-sm" [(ngModel)]="selectedCompany.fax">
+                          </td>
+                        </tr>
+                        <tr>
+                          <th class="fw-semibold text-secondary" style="font-size: 0.9rem;">Site web :</th>
+                          <td>
+                            <span *ngIf="!isEditing">
+                              <a [href]="selectedCompany?.website" target="_blank" class="text-primary text-decoration-none" style="color: #0d6efd;">
+                                {{ selectedCompany?.website }}
+                              </a>
+                            </span>
+                            <input *ngIf="isEditing" type="text" class="form-control form-control-sm" [(ngModel)]="selectedCompany.website">
+                          </td>
+                        </tr>
+                        <tr>
+                          <td colspan="2" class="text-end pt-2">
+                            <button class="btn btn-sm rounded-pill px-3 verify-btn" 
+                                    (click)="markAsCheck(selectedCompany?.denomination)"
+                                    style="background-color: #fff3cd; color: #664d03; border: 1px solid #ffecb5; transition: all 0.2s;">
+                              <i class="fas fa-exclamation-circle me-1"></i> À vérifier
+                            </button>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </fieldset>
+
+              <!-- Section 4: Suivi -->
+              <fieldset class="border rounded-2 p-2" style="background: white; border-color: #dee2e6 !important;">
+                <legend class="float-none w-auto px-2 fw-bold" style="font-size: 0.95rem; color: #0d6efd;">
+                  <i class="bi bi-diagram-3 me-2"></i>Suivi
+                </legend>
+
+                <div class="mt-2">
+                  <!-- Status et Collaborateur -->
+                  <div class="row g-2 mb-2">
+                    <div class="col-md-3">
+                      <div style="background-color: #f1f3f5; padding: 1rem; border-radius: 0.5rem;">
+                        <label class="fw-bold mb-2 d-block" style="font-size: 0.9rem; color: #495057;">Status</label>
+                        <span style="font-size: 0.95rem; color: #333;">{{ displayStatus(selectedCompany?.status) || '--' }}</span>
+                      </div>
+                    </div>
+                    <div class="col-md-9">
+                      <div style="background-color: #f1f3f5; padding: 1rem; border-radius: 0.5rem;">
+                        <label class="fw-bold mb-2 d-block" style="font-size: 0.9rem; color: #495057;">Collaborateur</label>
+                        <div *ngIf="hasAssignedCollaborator" class="alert alert-success d-flex align-items-center p-2 mb-0" style="background-color: #d1e7dd; border-color: #badbcc; border-radius: 0.5rem;">
+                          <i class="bi bi-person-check-fill me-2" style="color: #0f5132;"></i>
+                          <div style="font-size: 0.9rem; color: #0f5132;">
+                            <strong>{{ selectedCollaboratorName }}</strong>
+                          </div>
+                        </div>
+                        <div *ngIf="!hasAssignedCollaborator" class="dropdown">
+                          <button class="btn btn-sm w-100" type="button" data-bs-toggle="dropdown" 
+                                  style="background-color: white; border: 1px solid #dee2e6; color: #495057; text-align: left;">
+                            {{ selectedCollaboratorName || '-- Sélectionnez --' }}
+                            <i class="bi bi-chevron-down float-end"></i>
+                          </button>
+                          <ul class="dropdown-menu w-100">
+                            <li *ngFor="let col of collaborators">
+                              <button class="dropdown-item" (click)="selectCollaborator(col)" style="font-size: 0.9rem;">
+                                {{ col.firstName }} {{ col.lastName }}
+                              </button>
+                            </li>
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Boutons d'action -->
+                  <div class="row g-1 mb-2">
+                    <div class="col-auto">
+                      <button class="btn btn-sm" (click)="markAsReserved(selectedCompany?.denomination)"
+                              style="background-color: #ffc107; color: white; border: none;">
+                        <i class="bi bi-lock-fill me-1"></i> Réservé
+                      </button>
+                    </div>
+                    <div class="col-auto">
+                      <button class="btn btn-sm" style="background-color: #0d6efd; color: white; border: none;">
+                        <i class="bi bi-envelope-fill me-1"></i> Mail
+                      </button>
+                    </div>
+                    <div class="col-auto">
+                      <button class="btn btn-sm" style="background-color: #6c757d; color: white; border: none;">
+                        <i class="bi bi-file-earmark-text-fill me-1"></i> Devis
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Bouton Affecter -->
+                  <button *ngIf="!hasAssignedCollaborator" class="btn w-100 py-2 fw-semibold" 
+                          (click)="submitAssign()"
+                          style="background-color: #198754; color: white; border: none; font-size: 0.95rem;">
+                    <i class="bi bi-person-check me-2"></i> Affecter
+                  </button>
+                </div>
+              </fieldset>
+
+            </div>
+          </div>
+<div class="tab-pane fade" id="assignTab2" role="tabpanel">
+  <div class="container-fluid px-0">
+
+    <!-- Titre -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h6 class="fw-semibold text-primary d-flex align-items-center m-0">
+        <i class="bi bi-box-seam me-2 fs-5"></i>
+        Gestion des produits de l’entreprise
+      </h6>
+
+      <!-- Bouton Valider seulement si l’entreprise n’a PAS encore de produits -->
+      <button *ngIf="hasProducts === false"
+              class="btn btn-sm btn-success"
+              (click)="saveSelectedProducts()">
+        <i class="bi bi-check2-circle me-1"></i> Valider la sélection
+      </button>
+    </div>
+
+    <!-- Loader pendant la récupération -->
+    <div *ngIf="hasProducts === null" class="text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Chargement...</span>
+      </div>
+    </div>
+
+    <!-- Si la company a déjà des produits : MODE CONSULTATION -->
+    <div *ngIf="hasProducts === true; else selectionMode">
+      <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white py-2">
+          <strong>Produits déjà associés</strong>
+        </div>
+        <div class="card-body p-0">
+          <table class="table table-hover table-striped mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Nom du produit</th>
+                <th>Type</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let p of companyProducts">
+                <td>{{ p.productName }}</td>
+                <td>
+                  <span class="badge bg-info text-dark" *ngIf="p.type === 'GAMME'">Gamme</span>
+                  <span class="badge bg-secondary" *ngIf="p.type === 'PRODUCT'">Produit</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <p class="text-muted mt-3">
+        Ces produits sont déjà associés à cette entreprise.  
+        <br>Pour les modifier, veuillez contacter un administrateur.
+      </p>
+    </div>
+
+    <!-- MODE SÉLECTION : Gammes + Produits -->
+    <ng-template #selectionMode>
+      <div class="row g-3">
+
+        <!-- Gammes -->
+        <div class="col-md-6">
+          <fieldset class="border rounded-2 p-2" style="background: white;">
+            <legend class="float-none w-auto px-2 fw-bold text-primary">
+              <i class="bi bi-diagram-3 me-2"></i> Gammes
+            </legend>
+
+            <div *ngIf="productRanges.length > 0; else noGamme" class="row row-cols-2 g-2">
+              <div *ngFor="let p of productRanges" class="col">
+                <div class="form-check border rounded-2 p-2 bg-light">
+                  <input class="form-check-input" type="checkbox" [value]="p.productName"
+                         [(ngModel)]="p.selected" id="product-{{p.id}}">
+                  <label class="form-check-label fw-semibold" [for]="'product-' + p.id">
+                    {{ p.productName }}
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <ng-template #noGamme>
+              <p class="text-muted text-center py-3">Aucune gamme disponible</p>
+            </ng-template>
+          </fieldset>
+        </div>
+
+        <!-- Produits -->
+        <div class="col-md-6">
+          <fieldset class="border rounded-2 p-2" style="background: white;">
+            <legend class="float-none w-auto px-2 fw-bold text-primary">
+              <i class="bi bi-cube me-2"></i> Produits
+            </legend>
+
+            <div *ngIf="products.length > 0; else noProducts" class="row row-cols-2 g-2">
+              <div *ngFor="let p of products" class="col">
+                <div class="form-check border rounded-2 p-2 bg-light">
+                  <input class="form-check-input" type="checkbox" [value]="p.productName"
+                         [(ngModel)]="p.selected" id="prod-{{p.id}}">
+                  <label class="form-check-label fw-semibold" [for]="'prod-' + p.id">
+                    {{ p.productName }}
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <ng-template #noProducts>
+              <p class="text-muted text-center py-3">Aucun produit disponible</p>
+            </ng-template>
+          </fieldset>
+        </div>
+      </div>
+
+      <!-- Bouton Valider (en bas) -->
+      <div class="text-end mt-3">
+        <button class="btn btn-success" (click)="saveSelectedProducts()">
+          <i class="bi bi-check-circle me-1"></i> Valider la sélection
+        </button>
+      </div>
+    </ng-template>
+
+  </div>
+</div>
+
+
+<div class="tab-pane fade" id="assignTab3" role="tabpanel">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h6 class="fw-semibold text-primary d-flex align-items-center m-0">
+      <i class="bi bi-people me-2 fs-5"></i>
+      Gestion des contacts de l’entreprise
+    </h6>
+
+    <button class="btn btn-sm btn-success" (click)="openAddContactForm()">
+      <i class="bi bi-plus-circle me-1"></i> Ajouter un contact
+    </button>
+    
+  </div>
+
+  <div *ngIf="contacts === null" class="text-center py-5">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Chargement...</span>
+    </div>
+  </div>
+
+<div *ngIf="contacts.length > 0; else noContacts">
+    <div class="card shadow-sm">
+      <div class="card-header bg-primary text-white py-2">
+        <strong>Contacts associés</strong>
+      </div>
+      <div class="card-body p-0">
+        <table class="table table-hover table-striped mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Nom</th>
+              <th>Email</th>
+              <th>Téléphone</th>
+              <th>Fonction</th>
+              <th>Commentaires</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let c of contacts">
+              <td>{{ c.name }}</td>
+              <td>{{ c.email }}</td>
+              <td>{{ c.phone }}</td>
+              <td>{{ c.focntion }}</td>
+              <td>{{ c.comments }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <ng-template #noContacts>
+    <p class="text-muted text-center py-3">Aucun contact disponible</p>
+  </ng-template>
+
+<div *ngIf="showAddContactForm" #addContactForm class="mt-3">
+    <div class="card border shadow-sm p-3">
+      <h6 class="fw-semibold text-primary mb-3">Ajouter un contact</h6>
+      <form (ngSubmit)="addContact()">
+        <div class="row g-2">
+          <div class="col-md-6">
+            <input type="text" class="form-control" placeholder="Nom" [(ngModel)]="newContact.name" name="name" required>
+          </div>
+          <div class="col-md-6">
+            <input type="email" class="form-control" placeholder="Email" [(ngModel)]="newContact.email" name="email">
+          </div>
+          <div class="col-md-6">
+            <input type="text" class="form-control" placeholder="Téléphone" [(ngModel)]="newContact.phone" name="phone">
+          </div>
+          <div class="col-md-6">
+            <input type="text" class="form-control" placeholder="Fonction" [(ngModel)]="newContact.focntion" name="focntion">
+          </div>
+          <div class="col-12">
+            <textarea class="form-control" rows="2" placeholder="Commentaires" [(ngModel)]="newContact.comments" name="comments"></textarea>
+          </div>
+        </div>
+        <div class="text-end mt-2">
+          <button type="submit" class="btn btn-success">
+            <i class="bi bi-check-circle me-1"></i> Ajouter
+          </button>
+          <button type="button" class="btn btn-secondary ms-2" (click)="cancelAddContact()">Annuler</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="tab-pane fade" id="assignTab4" role="tabpanel">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h6 class="fw-semibold text-primary d-flex align-items-center m-0">
+      <i class="bi bi-calendar-check me-2 fs-5"></i>
+      Gestion des visites
+    </h6>
+
+    <button class="btn btn-success" (click)="openAddVisitForm()">
+  <i class="bi bi-plus-circle me-1"></i> Ajouter une visite
+</button>
+  </div>
+
+  <!-- Liste des visites -->
+  <div *ngIf="visits === null" class="text-center py-5">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Chargement...</span>
+    </div>
+  </div>
+  <div *ngIf="visits.length > 0; else noVisits">
+    <div class="card shadow-sm">
+      <div class="card-header bg-primary text-white py-2">
+        <strong>Visites ajoutées</strong>
+      </div>
+      <div class="card-body p-0">
+        <table class="table table-hover table-striped mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Date</th>
+              <th>Type</th>
+              <th>Entreprise</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let v of visits">
+              <td>{{ v.date | date:'yyyy-MM-dd' }}</td>
+              <td>{{ v.typeVisit }}</td>
+              <td>{{ v.companies[0]?.denomination }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <ng-template #noVisits>
+    <p class="text-muted text-center py-3">
+      Aucune visite n’a encore été ajoutée pour cette entreprise.
+    </p>
+  </ng-template>
+
+  <!-- Formulaire d'ajout de visite -->
+<div *ngIf="showAddVisitForm" #addVisitForm class="mt-3">
+    <div class="card border shadow-sm p-3">
+      <h6 class="fw-semibold text-primary mb-3">Ajouter une visite</h6>
+
+      <form (ngSubmit)="addVisitToCompany()" #visitForm="ngForm">
+        <div class="row g-3">
+
+          <!-- Collaborateur -->
+          <div class="col-md-6">
+            <label class="form-label">Collaborateur</label>
+            <input type="text" class="form-control" 
+                   [value]="currentCollaborator?.matricule" 
+                   disabled>
+          </div>
+
+          <!-- Entreprise -->
+          <div class="col-md-6">
+            <label class="form-label">Entreprise</label>
+            <input type="text" class="form-control" [value]="selectedCompany?.denomination" disabled>
+          </div>
+
+          <!-- Date -->
+          <div class="col-md-6">
+            <label class="form-label">Date de la visite</label>
+            <input type="date" class="form-control" [(ngModel)]="visitDate" name="visitDate" required>
+          </div>
+
+          <!-- Type de visite -->
+          <div class="col-md-6">
+            <label class="form-label">Type de visite</label>
+            <select class="form-select" [(ngModel)]="visitType" name="visitType" required>
+              <option value="" disabled selected>-- Sélectionnez --</option>
+              <option *ngFor="let t of typeVisits" [value]="t">{{ t }}</option>
+            </select>
+          </div>
+
+        </div>
+
+        <div class="text-end mt-3">
+          <button type="submit" class="btn btn-success" [disabled]="!visitForm.form.valid">
+            <i class="bi bi-check-circle me-1"></i> Ajouter
+          </button>
+          <button type="button" class="btn btn-secondary ms-2" (click)="cancelAddVisit()">
+            Annuler
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de succès -->
+<div class="modal fade" id="successAssignModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-body text-center p-4">
+        <i class="bi bi-check-circle-fill text-success fs-1 mb-3"></i>
+        <h5 class="fw-bold text-dark">Affectation réussie ✅</h5>
+        <p class="text-secondary small mb-0">Le collaborateur a été affecté avec succès à l’entreprise.</p>
+      </div>
+    </div>
+  </div>
+</div>

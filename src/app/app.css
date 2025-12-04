@@ -1,0 +1,25 @@
+.app-container {
+  display: flex;
+  min-height: 100vh;
+}
+
+app-navbar {
+  width: 250px;
+  flex-shrink: 0;
+  background-color: #fff;
+  box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+  position: fixed; /* reste visible même quand tu scroll */
+  height: 100%;
+}
+
+.main-content {
+  flex: 1;
+  margin-left: 250px; /* pour laisser la place à la sidebar */
+  padding: 20px;
+  background-color: #f8f9fa;
+  transition: margin-left 0.3s;
+}
+
+.main-content.full-width {
+  margin-left: 0; /* quand sidebar cachée */
+}

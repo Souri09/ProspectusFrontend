@@ -1,0 +1,73 @@
+<div class="container py-5">
+  <div class="card shadow-sm rounded-4 mx-auto" style="max-width: 420px; background-color: #f9f9f9;">
+    
+    <!-- Header / Logo -->
+    <div class="card-header bg-light border-0 text-center py-4">
+      <img src="logoProspect.png" alt="Logo" class="mb-3 login-logo" style="max-height: 60px;">
+      <h4 class="fw-bold text-dark">Connexion sécurisée</h4>
+      <small class="text-muted">Accédez à votre espace professionnel</small>
+    </div>
+
+    <div class="card-body">
+      <form (ngSubmit)="login()" #loginForm="ngForm" novalidate autocomplete="off">
+
+        <!-- Email -->
+        <div class="mb-3">
+          <label class="form-label fw-semibold"><i class="bi bi-envelope"></i> Adresse e-mail</label>
+          <input
+            type="email"
+            name="email"
+            required
+            [(ngModel)]="email"
+            #emailCtrl="ngModel"
+            class="form-control form-control-sm"
+            placeholder="exemple@client.com"
+            [class.is-invalid]="emailCtrl.invalid && (emailCtrl.dirty || emailCtrl.touched || loginForm.submitted)"
+          />
+          <div *ngIf="emailCtrl.invalid && (emailCtrl.dirty || emailCtrl.touched || loginForm.submitted)" class="invalid-feedback">
+            Veuillez entrer une adresse e-mail valide.
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="mb-3">
+          <label class="form-label fw-semibold"><i class="bi bi-lock"></i> Mot de passe</label>
+          <div class="input-group input-group-sm">
+            <input
+              [type]="showPassword ? 'text' : 'password'"
+              name="password"
+              required
+              [(ngModel)]="password"
+              #passwordCtrl="ngModel"
+              class="form-control"
+              placeholder="Mot de passe"
+              [class.is-invalid]="passwordCtrl.invalid && (passwordCtrl.dirty || passwordCtrl.touched || loginForm.submitted)"
+            />
+            <button type="button" class="btn btn-outline-secondary" (click)="togglePassword()">
+              {{ showPassword ? '🙈' : '👁️' }}
+            </button>
+          </div>
+          <div *ngIf="passwordCtrl.invalid && (passwordCtrl.dirty || passwordCtrl.touched || loginForm.submitted)" class="invalid-feedback">
+            Mot de passe requis.
+          </div>
+        </div>
+
+        <!-- Error message -->
+        <div *ngIf="errorMessage" class="alert alert-danger small py-2 mb-3" role="alert">
+          {{ errorMessage }}
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="btn btn-danger w-100 fw-semibold" [disabled]="loginForm.invalid">
+          Se connecter
+        </button>
+
+        <!-- Optionnel -->
+        <div class="text-center mt-3">
+          <a href="#" class="text-decoration-none small">Mot de passe oublié ?</a>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>

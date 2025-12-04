@@ -1,0 +1,456 @@
+<div class="container my-5">
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+  <!-- Titre à gauche -->
+  <h2 class="text-primary fw-bold">
+    <i class="fas fa-users me-2"></i> Liste des Collaborateurs
+  </h2>
+
+  <!-- Bouton à droite -->
+  <button pButton 
+          label="Ajouter Collaborateur" 
+          icon="pi pi-plus"
+          class="p-button-primary"
+          (click)="openAddModal()">
+  </button>
+</div>
+  <!-- Sélecteur de taille -->
+  <div class="flex justify-end mb-3">
+    <p-selectbutton [options]="sizes"
+                    [(ngModel)]="selectedSize"
+                    optionLabel="name"
+                    optionValue="value"
+                    [multiple]="false">
+    </p-selectbutton>
+  </div>
+
+  <!-- Tableau PrimeNG -->
+  <p-table [value]="collaborators"
+           [paginator]="true"
+           [rows]="3"
+           [size]="selectedSize"
+           responsiveLayout="scroll"
+           [tableStyle]="{ 'min-width': '70rem' }"
+           class="shadow-lg rounded-3">
+
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Prénom</th>
+        <th>Nom</th>
+        <th>Abbréviation</th>
+        <th>Email</th>
+        <th>Fonction</th>
+        <th>Matricule</th>
+        <th>Date d'intégration</th>
+<th style="text-align: center;">Actions</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-collab>
+      <tr>
+        <td>{{ collab.firstName }}</td>
+        <td>{{ collab.lastName }}</td>
+        <td>{{ collab.abbreviation }}</td>
+        <td>{{ collab.email }}</td>
+        <td>{{ translateFunction(collab.fonction) }}</td>
+        <td>{{ collab.matricule }}</td>
+        <td>{{ collab.integrationdate ? (collab.integrationdate | date:'dd/MM/yyyy') : '-' }}</td>
+<td class="actions-cell text-center">
+  <button 
+    pButton 
+    icon="pi pi-plus-circle" 
+    label="Objectif"
+    class="p-button-success p-button-sm me-2"
+    (click)="openAddObjectiveModal(collab)">
+  </button>
+
+  <button 
+    pButton 
+    icon="pi pi-info-circle" 
+    label="Infos"
+    class="p-button-info p-button-sm me-2"
+    (click)="openInfoModal(collab)">
+  </button>
+
+  <button 
+    pButton 
+    icon="pi pi-trash" 
+    label="Supprimer"
+    class="p-button-danger p-button-sm" (click)="deleteCollab(collab)">
+  </button>
+</td>
+
+
+
+
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<div class="modal fade" id="multiPageModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header bg-light">
+        <h5 class="modal-title">Ajouter un nouveau collaborateur</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="newCollabForm" (ngSubmit)="submitAddCollab()">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label d-flex align-items-center gap-2">
+                <i class="fas fa-user"></i> Prénom
+              </label>
+              <input type="text" class="form-control form-control-sm" formControlName="firstName"
+                     placeholder="Entrez le prénom">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label d-flex align-items-center gap-2">
+                <i class="fas fa-user"></i> Nom
+              </label>
+              <input type="text" class="form-control form-control-sm" formControlName="lastName"
+                     placeholder="Entrez le nom">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label d-flex align-items-center gap-2">
+                <i class="fas fa-tag"></i> Abréviation
+              </label>
+              <input type="text" class="form-control form-control-sm" formControlName="abbreviation"
+                     placeholder="Ex : J.D.">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label d-flex align-items-center gap-2">
+                <i class="fas fa-envelope"></i> Email
+              </label>
+              <input type="email" class="form-control form-control-sm" formControlName="email"
+                     placeholder="prenom@domaine.com">
+            </div>
+<div class="col-md-6">
+  <label class="form-label d-flex align-items-center gap-2">
+    <i class="fas fa-lock"></i> Mot de passe
+  </label>
+  <div class="input-group input-group-sm">
+    <input [type]="showPassword ? 'text' : 'password'" class="form-control" formControlName="password"
+           placeholder="Entrez le mot de passe">
+    <button type="button" class="btn btn-outline-secondary" (click)="togglePasswordVisibility()">
+      {{ showPassword ? '🙈' : '👁️' }}
+    </button>
+  </div>
+</div>
+
+<div class="col-md-6">
+  <label class="form-label d-flex align-items-center gap-2">
+    <i class="fas fa-lock"></i> Confirmer le mot de passe
+  </label>
+  <div class="input-group input-group-sm">
+    <input [type]="showConfirmPassword ? 'text' : 'password'" class="form-control" formControlName="confirmPassword"
+           placeholder="Confirmez le mot de passe">
+    <button type="button" class="btn btn-outline-secondary" (click)="toggleConfirmPasswordVisibility()">
+      {{ showConfirmPassword ? '🙈' : '👁️' }}
+    </button>
+  </div>
+</div>
+
+
+            <div class="col-md-6">
+              <label class="form-label d-flex align-items-center gap-2">
+                <i class="fas fa-briefcase"></i> Fonction
+              </label>
+              <select class="form-select form-select-sm" formControlName="fonction">
+                <option disabled selected>-- Sélectionnez une fonction --</option>
+                <option *ngFor="let f of fonctions" [value]="f">{{ f }}</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label d-flex align-items-center gap-2">
+                <i class="fas fa-id-badge"></i> Matricule
+              </label>
+              <input type="text" class="form-control form-control-sm" formControlName="matricule"
+                     placeholder="Entrez le matricule">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label d-flex align-items-center gap-2">
+                <i class="fas fa-calendar-alt"></i> Date d'intégration
+              </label>
+              <input type="date" class="form-control form-control-sm" formControlName="integrationdate"
+                     placeholder="JJ/MM/AAAA">
+            </div>
+          </div>
+
+          <div class="d-flex gap-2 pt-3 border-top">
+            <button type="button" class="btn btn-outline-secondary flex-fill" data-bs-dismiss="modal">Annuler</button>
+            <button type="submit" class="btn btn-danger flex-fill" [disabled]="newCollabForm.invalid">Ajouter le collaborateur</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- Modal Infos Collaborateur -->
+<div class="modal fade" id="infoCollaboratorModal" tabindex="-1" aria-labelledby="infoCollaboratorModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-xl">
+    <div class="modal-content">
+
+
+      <!-- Header -->
+      <div class="modal-header bg-light">
+        <h5 class="modal-title">
+          <i class="fas fa-user text-dark me-2"></i>
+          Informations Collaborateur
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+      </div>
+
+      <!-- Body -->
+      <div class="modal-body">
+        <!-- Tabs -->
+        <ul class="nav nav-tabs mb-3">
+          <li class="nav-item">
+            <a class="nav-link active" data-bs-toggle="tab" href="#tabObjectifs">
+              <i class="fas fa-bullseye text-dark me-1"></i> Objectifs
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="tab" href="#tabCompanies">
+              <i class="fas fa-building text-dark me-1"></i> Entreprises
+            </a>
+          </li>
+            <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="tab" href="#tabContacts">
+              <i class="fas fa-address-book text-dark me-1"></i> Contacts
+            </a>
+          </li>
+        </ul>
+        <!-- Tab Content -->
+        <div class="tab-content">
+
+          <!-- Onglet Objectifs -->
+          <div class="tab-pane fade show active" id="tabObjectifs">
+   <div class="table-responsive" *ngIf="selectedCollaboratorObjectifs && selectedCollaboratorObjectifs.length > 0; else noObjectives">
+  <p-table [value]="selectedCollaboratorObjectifs" stripedRows [tableStyle]="{'min-width': '50rem'}" styleClass="shadow-sm">
+    
+    <!-- En-tête -->
+    <ng-template pTemplate="header">
+      <tr>
+                <th style="padding: 0.2rem 0.3rem; font-size:0.875rem;"> Année</th>
+        <th style="padding: 0.2rem 0.3rem; font-size:0.875rem;"> Mois</th>
+        <th style="padding: 0.2rem 0.3rem; font-size:0.875rem;"><i class="fas fa-phone me-1"></i> Contact</th>
+        <th style="padding: 0.2rem 0.3rem; font-size:0.875rem;"><i class="fas fa-handshake me-1"></i> Visite</th>
+        <th style="padding: 0.2rem 0.3rem; font-size:0.875rem;"><i class="fas fa-user-plus me-1"></i> Client</th>
+      </tr>
+    </ng-template>
+
+    <!-- Corps -->
+    <ng-template pTemplate="body" let-obj>
+      <tr class="text-center">
+                <td style="padding: 0.2rem 0.3rem; font-size:0.875rem;">{{ obj.year }}</td>
+        <td style="padding: 0.2rem 0.3rem; font-size:0.875rem;">{{ obj.month}}</td>
+        <td style="padding: 0.2rem 0.3rem; font-size:0.875rem;">{{ obj.values.CONTACT }}</td>
+        <td style="padding: 0.2rem 0.3rem; font-size:0.875rem;">{{ obj.values.VISIT }}</td>
+        <td style="padding: 0.2rem 0.3rem; font-size:0.875rem;">{{ obj.values.CLIENT }}</td>
+      </tr>
+    </ng-template>
+
+  </p-table>
+</div>
+
+<ng-template #noObjectives>
+  <div class="alert alert-warning text-center">
+    Aucun objectif disponible pour ce collaborateur.
+  </div>
+</ng-template>
+
+
+          </div>
+
+          <!-- Onglet Contacts -->
+          <div class="tab-pane fade" id="tabContacts">
+            <div class="table-responsive" *ngIf="selectedCollaboratorContacts; else noContacts">
+              <table class="table table-bordered table-hover text-center align-middle">
+                <thead class="table-secondary">
+                  <tr>
+                    <th><i class="fas fa-user text-dark me-1"></i> Nom</th>
+                    <th><i class="fas fa-user text-dark me-1"></i> Prénom</th>
+                    <th><i class="fas fa-envelope text-dark me-1"></i> Email</th>
+                    <th><i class="fas fa-phone-alt text-dark me-1"></i> Téléphone</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let contact of selectedCollaboratorContacts">
+                    <td>{{ contact.lastName }}</td>
+                    <td>{{ contact.firstName }}</td>
+                    <td>{{ contact.email }}</td>
+                    <td>{{ contact.phone }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <ng-template #noContacts>
+              <div class="text-center py-3 text-muted">
+                <i class="fas fa-exclamation-circle me-2"></i> Aucun contact
+              </div>
+            </ng-template>
+          </div>
+
+          <!-- Onglet Entreprises -->
+          <div class="tab-pane fade" id="tabCompanies">
+  <div class="table-responsive" *ngIf="selectedCollaboratorCompanies?.length; else noCompanies">
+    
+    <p-table [value]="selectedCollaboratorCompanies" stripedRows [tableStyle]="{'min-width': '50rem'}"
+             styleClass="shadow-sm p-datatable-custom">
+      
+      <!-- En-tête -->
+      <ng-template pTemplate="header">
+        <tr class="text-center">
+          <th style="padding: 0.5rem 0.75rem; font-size:0.875rem;">
+            <i class="fas fa-building me-1"></i> Dénomination
+          </th>
+          <th style="padding: 0.5rem 0.75rem; font-size:0.875rem;">
+<i class="fas fa-calendar-alt me-1"></i> Date d'affectation
+          </th>
+          <th style="padding: 0.5rem 0.75rem; font-size:0.875rem;">
+            <i class="fas fa-envelope me-1"></i> Email
+          </th>
+          <th style="padding: 0.5rem 0.75rem; font-size:0.875rem;">
+            <i class="fas fa-info-circle me-1"></i> Status
+          </th>
+        </tr>
+      </ng-template>
+
+      <!-- Corps -->
+      <ng-template pTemplate="body" let-comp>
+        <tr class="text-center">
+          <td style="padding: 0.5rem 0.75rem; font-size:0.8rem;">{{ comp.company.socialreason }}</td>
+          <td style="padding: 0.5rem 0.75rem; font-size:0.8rem;">{{ comp.dateAffectation }}</td>
+          <td style="padding: 0.5rem 0.75rem; font-size:0.8rem;">{{ comp.company.email }}</td>
+          <td style="padding: 0.5rem 0.75rem; font-size:0.8rem;">{{ translateStatus(comp.company.status) }}</td>
+        </tr>
+      </ng-template>
+
+    </p-table>
+  </div>
+
+  <ng-template #noCompanies>
+    <div class="text-center py-3 text-muted">
+      <i class="fas fa-exclamation-circle me-2"></i> Aucune entreprise affectée
+    </div>
+  </ng-template>
+</div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Ajouter Objectif Multi-pages -->
+<!-- Modal Ajouter Objectif -->
+<!-- Modal Ajouter Objectif -->
+<div class="modal fade" id="addObjectiveModal" tabindex="-1" aria-labelledby="addObjectiveModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+
+      <!-- Header -->
+      <div class="modal-header bg-light">
+        <h5 class="modal-title">
+          <i class="fas fa-bullseye text-dark me-2"></i>
+          Ajouter un objectif à {{ selectedCollaborator?.firstName }} {{ selectedCollaborator?.lastName }}
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+      </div>
+
+      <!-- Body -->
+      <div class="modal-body">
+        <form [formGroup]="objectiveForm" (ngSubmit)="submitAddObjective()">
+
+          <div class="row g-3">
+            <!-- Date -->
+            <!-- Date (mois + année) -->
+<div class="col-md-6">
+  <label class="form-label d-flex align-items-center gap-2">
+    <i class="fas fa-calendar-alt"></i> Mois
+  </label>
+  <select class="form-select form-select-sm" formControlName="month" required>
+    <option value="" disabled selected>-- Sélectionnez le mois --</option>
+    <option *ngFor="let m of months" [value]="m">{{ m }}</option>
+  </select>
+</div>
+
+<div class="col-md-6">
+  <label class="form-label d-flex align-items-center gap-2">
+    <i class="fas fa-calendar-alt"></i> Année
+  </label>
+  <input type="number" class="form-control form-control-sm" formControlName="year" min="2000" max="2100" required>
+</div>
+
+
+            <!-- Contact prospection -->
+            <div class="col-md-6">
+              <label class="form-label d-flex align-items-center gap-2">
+                <i class="fas fa-phone"></i> Contact prospection
+              </label>
+              <input type="number" class="form-control form-control-sm" formControlName="contact" min="0">
+            </div>
+
+            <!-- Visite prospection -->
+            <div class="col-md-6">
+              <label class="form-label d-flex align-items-center gap-2">
+                <i class="fas fa-handshake"></i> Visite prospection
+              </label>
+              <input type="number" class="form-control form-control-sm" formControlName="visit" min="0">
+            </div>
+
+            <!-- Nouveau client -->
+            <div class="col-md-6">
+              <label class="form-label d-flex align-items-center gap-2">
+                <i class="fas fa-user-plus"></i> Nouveau client
+              </label>
+              <input type="number" class="form-control form-control-sm" formControlName="client" min="0">
+            </div>
+          </div>
+
+          <!-- Boutons -->
+          <div class="d-flex gap-2 pt-3 border-top">
+            <button type="button" class="btn btn-outline-secondary flex-fill" data-bs-dismiss="modal">
+              Annuler
+            </button>
+            <button type="submit" class="btn btn-success flex-fill" [disabled]="objectiveForm.invalid">
+              <i class="fas fa-check me-1"></i> Ajouter objectif
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal fade" id="errorModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-danger">
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title">Erreur de mot de passe</h5>
+      </div>
+      <div class="modal-body">
+        <p>La confirmation du mot de passe est incorrecte. Veuillez vérifier vos champs.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Compris</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal fade" id="successModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-success">
+      <div class="modal-header bg-success text-white">
+        <h5 class="modal-title">Succès</h5>
+      </div>
+      <div class="modal-body text-center">
+        Collaborateur ajouté avec succès ! ✅
+      </div>
+    </div>
+  </div>
+</div>
